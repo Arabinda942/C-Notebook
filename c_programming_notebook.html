@@ -1,0 +1,1476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>C Programming Notebook</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Syne:wght@400;500;600;700;800&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0f0f13;
+  --surface: #16161d;
+  --surface2: #1e1e28;
+  --border: #2a2a38;
+  --border2: #363650;
+  --text: #e8e8f0;
+  --muted: #8888a8;
+  --dim: #55556a;
+  --accent: #7c6aff;
+  --accent2: #a78bfa;
+  --green: #4ade80;
+  --teal: #2dd4bf;
+  --amber: #fbbf24;
+  --red: #f87171;
+  --pink: #f472b6;
+  --mono: 'JetBrains Mono', monospace;
+  --sans: 'Syne', sans-serif;
+  --body: 'Inter', sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--body);
+  min-height: 100vh;
+  line-height: 1.6;
+}
+
+/* ── Layout ── */
+.shell { display: flex; min-height: 100vh; }
+
+/* ── Sidebar ── */
+.sidebar {
+  width: 260px;
+  flex-shrink: 0;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.logo {
+  padding: 28px 24px 20px;
+  border-bottom: 1px solid var(--border);
+}
+.logo-label {
+  font-size: 10px;
+  font-family: var(--mono);
+  color: var(--dim);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+.logo-title {
+  font-family: var(--sans);
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--text);
+  line-height: 1.2;
+}
+.logo-title span { color: var(--accent2); }
+
+.nav { padding: 16px 12px; flex: 1; }
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.15s;
+  margin-bottom: 2px;
+  border: 1px solid transparent;
+}
+.nav-item:hover { background: var(--surface2); }
+.nav-item.active {
+  background: rgba(124,106,255,0.12);
+  border-color: rgba(124,106,255,0.3);
+}
+
+.nav-num {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: var(--surface2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+  flex-shrink: 0;
+  border: 1px solid var(--border);
+}
+.nav-item.active .nav-num {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.nav-info { flex: 1; min-width: 0; }
+.nav-name {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+  font-family: var(--sans);
+}
+.nav-item.active .nav-name { color: var(--text); }
+.nav-tag {
+  font-size: 10px;
+  color: var(--dim);
+  font-family: var(--mono);
+  margin-top: 1px;
+}
+
+.sidebar-footer {
+  padding: 16px 20px;
+  border-top: 1px solid var(--border);
+  font-size: 11px;
+  color: var(--dim);
+  font-family: var(--mono);
+}
+
+/* ── Main ── */
+.main {
+  flex: 1;
+  min-width: 0;
+  padding: 48px 56px;
+  max-width: 900px;
+}
+
+/* ── Chapter ── */
+.chapter { display: none; animation: fadein 0.2s ease; }
+.chapter.active { display: block; }
+@keyframes fadein { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
+
+.chapter-header { margin-bottom: 40px; }
+.chapter-num {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--accent2);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+.chapter-title {
+  font-family: var(--sans);
+  font-size: 36px;
+  font-weight: 800;
+  color: var(--text);
+  line-height: 1.1;
+  margin-bottom: 12px;
+}
+.chapter-desc {
+  font-size: 15px;
+  color: var(--muted);
+  max-width: 560px;
+  line-height: 1.7;
+}
+
+/* ── Section ── */
+.section { margin-bottom: 40px; }
+.section-heading {
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent2);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.section-heading::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+/* ── Theory box ── */
+.theory {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 10px;
+  padding: 18px 20px;
+  margin-bottom: 16px;
+}
+.theory p {
+  font-size: 14px;
+  color: #c8c8d8;
+  line-height: 1.75;
+  margin-bottom: 10px;
+}
+.theory p:last-child { margin-bottom: 0; }
+.theory strong { color: var(--text); font-weight: 500; }
+.theory code {
+  font-family: var(--mono);
+  font-size: 12px;
+  background: rgba(124,106,255,0.15);
+  color: var(--accent2);
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+
+/* ── Points list ── */
+.points { display: flex; flex-direction: column; gap: 8px; }
+.point {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+.point-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+  margin-top: 8px;
+  flex-shrink: 0;
+}
+.point-text {
+  font-size: 14px;
+  color: #c8c8d8;
+  line-height: 1.65;
+}
+.point-text strong { color: var(--text); font-weight: 500; }
+
+/* ── Code block ── */
+.code-wrap { position: relative; margin: 12px 0; }
+.code-label {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--dim);
+  letter-spacing: 0.05em;
+}
+.code-block {
+  background: #0a0a10;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 18px 20px;
+  overflow-x: auto;
+}
+.code-block pre {
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.8;
+  color: #cdd6f4;
+  white-space: pre;
+}
+.kw { color: #cba6f7; }
+.fn { color: #89b4fa; }
+.str { color: #a6e3a1; }
+.cm { color: #495468; font-style: italic; }
+.nu { color: #fab387; }
+.ty { color: #89dceb; }
+.op { color: #94e2d5; }
+
+/* ── Output box ── */
+.output-wrap { margin-top: 10px; }
+.output-label {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--dim);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+.output {
+  background: #050508;
+  border: 1px solid #1a2a1a;
+  border-radius: 8px;
+  padding: 12px 16px;
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--green);
+  line-height: 1.7;
+}
+
+/* ── Cards grid ── */
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px; }
+.grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+.grid4 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px 18px;
+}
+.card-title {
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 6px;
+}
+.card-desc {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.6;
+  margin-bottom: 10px;
+}
+.card code {
+  font-family: var(--mono);
+  font-size: 12px;
+  background: rgba(124,106,255,0.15);
+  color: var(--accent2);
+  padding: 1px 5px;
+  border-radius: 3px;
+}
+
+/* ── Badge ── */
+.badge {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 10px;
+  padding: 3px 8px;
+  border-radius: 4px;
+  margin-bottom: 8px;
+  letter-spacing: 0.05em;
+}
+.badge-purple { background: rgba(124,106,255,0.2); color: var(--accent2); border: 1px solid rgba(124,106,255,0.3); }
+.badge-green  { background: rgba(74,222,128,0.1);  color: var(--green);   border: 1px solid rgba(74,222,128,0.25); }
+.badge-amber  { background: rgba(251,191,36,0.1);  color: var(--amber);   border: 1px solid rgba(251,191,36,0.25); }
+.badge-teal   { background: rgba(45,212,191,0.1);  color: var(--teal);    border: 1px solid rgba(45,212,191,0.25); }
+.badge-pink   { background: rgba(244,114,182,0.1); color: var(--pink);    border: 1px solid rgba(244,114,182,0.3); }
+.badge-red    { background: rgba(248,113,113,0.1); color: var(--red);     border: 1px solid rgba(248,113,113,0.3); }
+
+/* ── Memory diagram ── */
+.mem-diagram {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px 18px;
+  margin-bottom: 16px;
+}
+.mem-diagram-label {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 12px;
+}
+.mem-cells { display: flex; align-items: stretch; flex-wrap: wrap; gap: 0; }
+.mem-cell {
+  border: 1px solid var(--border2);
+  padding: 10px 14px;
+  text-align: center;
+  min-width: 52px;
+}
+.mem-cell:first-child { border-radius: 6px 0 0 6px; }
+.mem-cell:last-child  { border-radius: 0 6px 6px 0; }
+.mem-cell + .mem-cell { border-left: none; }
+.mem-val { font-family: var(--mono); font-size: 15px; font-weight: 600; color: var(--text); }
+.mem-idx { font-family: var(--mono); font-size: 10px; color: var(--dim); margin-top: 3px; }
+.mem-cell.highlight { background: rgba(251,191,36,0.1); border-color: rgba(251,191,36,0.4); }
+.mem-cell.highlight .mem-val { color: var(--amber); }
+.mem-note { font-size: 12px; color: var(--dim); font-family: var(--mono); margin-top: 10px; }
+
+/* ── Linked list diagram ── */
+.ll-diagram {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px 18px;
+  margin-bottom: 16px;
+}
+.ll-node {
+  display: flex;
+  border: 1px solid var(--border2);
+  border-radius: 7px;
+  overflow: hidden;
+}
+.ll-data {
+  padding: 8px 14px;
+  font-family: var(--mono);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+  background: var(--surface2);
+  border-right: 1px solid var(--border2);
+}
+.ll-next {
+  padding: 8px 10px;
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--dim);
+  display: flex;
+  align-items: center;
+}
+.ll-arrow { font-size: 20px; color: var(--accent); }
+.ll-null {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--red);
+  padding: 8px 6px;
+}
+
+/* ── Practical card ── */
+.prac {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px 22px;
+  margin-bottom: 18px;
+}
+.prac-num {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--dim);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+.prac-title {
+  font-family: var(--sans);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 6px;
+}
+.prac-explain {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.65;
+  margin-bottom: 14px;
+}
+.prac-explain code {
+  font-family: var(--mono);
+  font-size: 12px;
+  background: rgba(124,106,255,0.12);
+  color: var(--accent2);
+  padding: 1px 5px;
+  border-radius: 3px;
+}
+
+/* ── Comparison table ── */
+.compare {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+.compare-col {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px 18px;
+}
+.compare-title {
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+/* ── Pointer visual ── */
+.ptr-visual {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 18px 20px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+.ptr-box {
+  text-align: center;
+}
+.ptr-box-label { font-size: 11px; color: var(--dim); font-family: var(--mono); margin-bottom: 6px; }
+.ptr-cell {
+  border: 1px solid var(--border2);
+  border-radius: 7px;
+  padding: 10px 18px;
+  font-family: var(--mono);
+  font-size: 16px;
+  font-weight: 600;
+}
+.ptr-cell.var-cell { color: var(--teal); border-color: rgba(45,212,191,0.4); background: rgba(45,212,191,0.06); }
+.ptr-cell.ptr-cell-style { color: var(--accent2); border-color: rgba(124,106,255,0.4); background: rgba(124,106,255,0.06); }
+.ptr-note { font-size: 11px; color: var(--dim); font-family: var(--mono); margin-top: 5px; text-align: center; }
+.ptr-arrow { font-size: 26px; color: var(--accent); }
+
+/* ── Types grid ── */
+.types-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+/* ── Responsive ── */
+@media (max-width: 900px) {
+  .shell { flex-direction: column; }
+  .sidebar { width: 100%; height: auto; position: static; flex-direction: row; flex-wrap: wrap; }
+  .logo { flex: 1; min-width: 200px; }
+  .nav { display: flex; flex-wrap: wrap; gap: 4px; padding: 10px; }
+  .nav-item { padding: 6px 10px; }
+  .nav-tag { display: none; }
+  .main { padding: 28px 20px; }
+  .grid2, .types-grid, .compare, .grid4 { grid-template-columns: 1fr; }
+  .grid3 { grid-template-columns: 1fr 1fr; }
+  .sidebar-footer { display: none; }
+}
+@media (max-width: 500px) {
+  .grid3 { grid-template-columns: 1fr; }
+  .chapter-title { font-size: 26px; }
+  .main { padding: 20px 14px; }
+}
+</style>
+</head>
+<body>
+
+<div class="shell">
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="logo">
+    <div class="logo-label">C Language</div>
+    <div class="logo-title">Programming<br><span>Notebook</span></div>
+  </div>
+  <nav class="nav">
+    <div class="nav-item active" onclick="show(0)">
+      <div class="nav-num">01</div>
+      <div class="nav-info">
+        <div class="nav-name">Functions</div>
+        <div class="nav-tag">types · practicals</div>
+      </div>
+    </div>
+    <div class="nav-item" onclick="show(1)">
+      <div class="nav-num">02</div>
+      <div class="nav-info">
+        <div class="nav-name">Arrays</div>
+        <div class="nav-tag">indexing · sorting</div>
+      </div>
+    </div>
+    <div class="nav-item" onclick="show(2)">
+      <div class="nav-num">03</div>
+      <div class="nav-info">
+        <div class="nav-name">Strings</div>
+        <div class="nav-tag">strlen · strcmp · palindrome</div>
+      </div>
+    </div>
+    <div class="nav-item" onclick="show(3)">
+      <div class="nav-num">04</div>
+      <div class="nav-info">
+        <div class="nav-name">Structures</div>
+        <div class="nav-tag">dot · arrow · nested</div>
+      </div>
+    </div>
+    <div class="nav-item" onclick="show(4)">
+      <div class="nav-num">05</div>
+      <div class="nav-info">
+        <div class="nav-name">Pointers</div>
+        <div class="nav-tag">& · * · malloc</div>
+      </div>
+    </div>
+    <div class="nav-item" onclick="show(5)">
+      <div class="nav-num">06</div>
+      <div class="nav-info">
+        <div class="nav-name">Linked Lists</div>
+        <div class="nav-tag">nodes · traverse · insert</div>
+      </div>
+    </div>
+  </nav>
+  <div class="sidebar-footer">C Programming · All Chapters</div>
+</aside>
+
+<!-- MAIN CONTENT -->
+<main class="main">
+
+<!-- ══════════════════════════════════════════
+     CHAPTER 1: FUNCTIONS
+══════════════════════════════════════════ -->
+<div class="chapter active" id="ch0">
+  <div class="chapter-header">
+    <div class="chapter-num">Chapter 01</div>
+    <div class="chapter-title">Functions</div>
+    <div class="chapter-desc">Reusable blocks of code that perform a specific task. The foundation of structured, modular C programming.</div>
+  </div>
+
+  <div class="section">
+    <div class="section-heading">What is a function?</div>
+    <div class="theory">
+      <p>A <strong>function</strong> is a named block of code designed to do one specific job. You define it once and call it any number of times from anywhere in your program — no need to repeat the same logic.</p>
+      <p>Think of a calculator: the <code>+</code> button always adds. Same idea — one function, one job, called whenever needed.</p>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <div class="card-title">Without functions</div>
+        <div class="card-desc">Same logic repeated — messy and hard to fix</div>
+        <div class="code-block"><pre><span class="ty">int</span> r1 = a + b;
+<span class="ty">int</span> r2 = c + d;
+<span class="ty">int</span> r3 = e + f;</pre></div>
+      </div>
+      <div class="card">
+        <div class="card-title">With functions</div>
+        <div class="card-desc">One function, called cleanly three times</div>
+        <div class="code-block"><pre><span class="fn">add</span>(a, b);
+<span class="fn">add</span>(c, d);
+<span class="fn">add</span>(e, f);</pre></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-heading">Advantages</div>
+    <div class="theory">
+      <div class="points">
+        <div class="point"><div class="point-dot"></div><div class="point-text"><strong>Code reusability</strong> — write once, call anywhere in the program</div></div>
+        <div class="point"><div class="point-dot"></div><div class="point-text"><strong>Easy debugging</strong> — a bug is isolated inside one function, not scattered throughout</div></div>
+        <div class="point"><div class="point-dot"></div><div class="point-text"><strong>Better readability</strong> — <code>main()</code> reads like a clean list of steps, not a wall of code</div></div>
+        <div class="point"><div class="point-dot"></div><div class="point-text"><strong>Modular programming</strong> — break a huge program into small, manageable, testable pieces</div></div>
+        <div class="point"><div class="point-dot"></div><div class="point-text"><strong>Reduced code length</strong> — no duplication means far fewer lines overall</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-heading">3 Components of a function</div>
+    <div class="prac">
+      <div class="prac-title">Declaration (Prototype)</div>
+      <div class="prac-explain">Tells the compiler this function exists before <code>main()</code>. Think of it as a "promise" — you'll define the actual code later. Ends with <code>;</code></div>
+      <div class="code-block"><pre><span class="ty">int</span> <span class="fn">add</span>(<span class="ty">int</span>, <span class="ty">int</span>);   <span class="cm">// just the signature, no body</span></pre></div>
+    </div>
+    <div class="prac">
+      <div class="prac-title">Definition</div>
+      <div class="prac-explain">The actual code that runs. Has the function body inside <code>{ }</code>. Parameters are named here and used inside the body.</div>
+      <div class="code-block"><pre><span class="ty">int</span> <span class="fn">add</span>(<span class="ty">int</span> a, <span class="ty">int</span> b) {
+  <span class="kw">return</span> a + b;         <span class="cm">// result sent back to caller</span>
+}</pre></div>
+    </div>
+    <div class="prac">
+      <div class="prac-title">Function Call</div>
+      <div class="prac-explain">Where you actually execute the function. Arguments are passed here and matched to parameters in order. The return value can be stored or used directly.</div>
+      <div class="code-block"><pre>result = <span class="fn">add</span>(<span class="nu">10</span>, <span class="nu">20</span>);  <span class="cm">// 10→a, 20→b, stores 30 in result</span></pre></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-heading">4 Types of functions</div>
+    <div class="types-grid">
+      <div class="card">
+        <div class="badge badge-purple">Type 1</div>
+        <div class="card-title">No argument, no return</div>
+        <div class="card-desc">Just does a job — no input needed, no value returned. Used for display tasks.</div>
+        <div class="code-block"><pre><span class="kw">void</span> <span class="fn">hello</span>() {
+  <span class="fn">printf</span>(<span class="str">"Hello"</span>);
+}</pre></div>
+      </div>
+      <div class="card">
+        <div class="badge badge-teal">Type 2</div>
+        <div class="card-title">Argument, no return</div>
+        <div class="card-desc">Takes input, processes it, but doesn't send a value back. Good for printing formatted output.</div>
+        <div class="code-block"><pre><span class="kw">void</span> <span class="fn">display</span>(<span class="ty">int</span> n) {
+  <span class="fn">printf</span>(<span class="str">"%d"</span>, n);
+}</pre></div>
+      </div>
+      <div class="card">
+        <div class="badge badge-amber">Type 3</div>
+        <div class="card-title">No argument, returns value</div>
+        <div class="card-desc">No input needed. Produces and returns a value — like reading a sensor or fixed config.</div>
+        <div class="code-block"><pre><span class="ty">int</span> <span class="fn">getNumber</span>() {
+  <span class="kw">return</span> <span class="nu">10</span>;
+}</pre></div>
+      </div>
+      <div class="card">
+        <div class="badge badge-green">Type 4 (most common)</div>
+        <div class="card-title">Argument + return value</div>
+        <div class="card-desc">Takes inputs AND sends a result back. The most useful type — used for calculations, conversions, lookups.</div>
+        <div class="code-block"><pre><span class="ty">int</span> <span class="fn">add</span>(<span class="ty">int</span> a, <span class="ty">int</span> b) {
+  <span class="kw">return</span> a + b;
+}</pre></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-heading">Practical Programs</div>
+
+    <div class="prac">
+      <div class="prac-num">Practical 1</div>
+      <div class="prac-title">Addition Function</div>
+      <div class="prac-explain">A function <code>add()</code> receives two integers and returns their sum. Notice how <code>main()</code> stays clean — it delegates the work to the function. The <code>return</code> statement sends the result back to wherever the function was called.</div>
+      <div class="code-block"><pre><span class="kw">#include</span><span class="str">&lt;stdio.h&gt;</span>
+
+<span class="ty">int</span> <span class="fn">add</span>(<span class="ty">int</span> a, <span class="ty">int</span> b) {
+  <span class="kw">return</span> a + b;           <span class="cm">// sends result back to main()</span>
+}
+
+<span class="ty">int</span> <span class="fn">main</span>() {
+  <span class="ty">int</span> result;
+  result = <span class="fn">add</span>(<span class="nu">20</span>, <span class="nu">30</span>);   <span class="cm">// 20 goes to a, 30 goes to b</span>
+  <span class="fn">printf</span>(<span class="str">"Sum = %d"</span>, result);
+  <span class="kw">return</span> <span class="nu">0</span>;
+}</pre></div>
+      <div class="output-wrap">
+        <div class="output-label">Output</div>
+        <div class="output">Sum = 50</div>
+      </div>
+    </div>
+
+    <div class="prac">
+      <div class="prac-num">Practical 2</div>
+      <div class="prac-title">Square of a Number</div>
+      <div class="prac-explain">Multiplies a number by itself. A minimal single-operation function. The result of <code>square(5)</code> is passed directly to <code>printf</code> — no intermediate variable needed.</div>
+      <div class="code-block"><pre><span class="kw">#include</span><span class="str">&lt;stdio.h&gt;</span>
+
+<span class="ty">int</span> <span class="fn">square</span>(<span class="ty">int</span> n) {
+  <span class="kw">return</span> n * n;          <span class="cm">// 5 * 5 = 25</span>
+}
+
+<span class="ty">int</span> <span class="fn">main</span>() {
+  <span class="fn">printf</span>(<span class="str">"%d"</span>, <span class="fn">square</span>(<span class="nu">5</span>));
+  <span class="kw">return</span> <span class="nu">0</span>;
+}</pre></div>
+      <div class="output-wrap">
+        <div class="output-label">Output</div>
+        <div class="output">25</div>
+      </div>
+    </div>
+
+    <div class="prac">
+      <div class="prac-num">Practical 3</div>
+      <div class="prac-title">Factorial Function</div>
+      <div class="prac-explain">Factorial of 5 = 5×4×3×2×1 = 120. The variable <code>fact</code> must start at <strong>1</strong> (not 0!), because multiplying by 0 would always give 0. The loop multiplies <code>fact</code> by every number from 1 up to n.</div>
+      <div class="code-block"><pre><span class="kw">#include</span><span class="str">&lt;stdio.h&gt;</span>
+
+<span class="ty">int</span> <span class="fn">factorial</span>(<span class="ty">int</span> n) {
+  <span class="ty">int</span> fact = <span class="nu">1</span>;            <span class="cm">// ⚠ start at 1, NOT 0</span>
+  <span class="kw">for</span>(<span class="ty">int</span> i = <span class="nu">1</span>; i &lt;= n; i++) {
+    fact *= i;             <span class="cm">// fact = fact × i each step</span>
+  }
+  <span class="kw">return</span> fact;
+}
+
+<span class="ty">int</span> <span class="fn">main</span>() {
+  <span class="fn">printf</span>(<span class="str">"%d"</span>, <span class="fn">factorial</span>(<span class="nu">5</span>));
+  <span class="kw">return</span> <span class="nu">0</span>;
+}</pre></div>
+      <div class="output-wrap">
+        <div class="output-label">Output (step trace: 1→2→6→24→120)</div>
+        <div class="output">120</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     CHAPTER 2: ARRAYS
+══════════════════════════════════════════ -->
+<div class="chapter" id="ch1">
+  <div class="chapter-header">
+    <div class="chapter-num">Chapter 02</div>
+    <div class="chapter-title">Arrays</div>
+    <div class="chapter-desc">A collection of same-type values stored side-by-side in memory, accessed by index numbers starting from zero.</div>
+  </div>
+
+  <div class="section">
+    <div class="section-heading">What is an array?</div>
+    <div class="theory">
+      <p>An <strong>array</strong> is a group of variables of the <em>same data type</em> stored together in memory one after another (contiguous). You access each value using its position number called an <strong>index</strong>.</p>
+      <p>Without array: <code>int m1, m2, m3, m4, m5;</code> — 5 separate variables, imagine 100 of them!</p>
+      <p>With array: <code>int marks[100];</code> — one declaration handles 100 values, and a single loop processes all of them.</p>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-heading">Memory layout — how arrays look in RAM</div>
+    <div class="mem-diagram">
+      <div class="mem-diagram-label">int a[5] = {10, 20, 30, 40, 50};</div>
+      <div class="mem-cells">
+        <div class="mem-cell"><div class="mem-val">10</div><div class="mem-idx">a[0]</div></div>
+        <div class="mem-cell"><div class="mem-val">20</div><div class="mem-idx">a[1]</div></div>
+        <div class="mem-cell"><div class="mem-val">30</div><div class="mem-idx">a[2]</div></div>
+        <div class="mem-cell"><div class="mem-val">40</div><div class="mem-idx">a[3]</div></div>
+        <div class="mem-cell"><div class="mem-val">50</div><div class="mem-idx">a[4]</div></div>
+      </div>
+      <div class="mem-note">Index starts at 0. Last index = size − 1. For size 5 → last index is 4.</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-heading">Advantages</div>
+    <div class="theory">
+      <div class="points">
+        <div class="point"><div class="point-dot"></div><div class="point-text"><strong>Easy data storage</strong> — 100 student marks in one array, not 100 variables</div></div>
+        <div class="point"><div class="point-dot"></div><div class="point-text"><strong>Direct access by index</strong> — jump to any element instantly: <code>a[49]</code></div></div>
+        <div class="point"><div class="point-dot"></div><div class="point-text"><strong>Loop-friendly</strong> — one <code>for</code> loop processes all elements automatically</div></div>
+        <div class="point"><div class="point-dot"></div><div class="point-text"><strong>Required for sorting/searching</strong> — bubble sort, binary search — all need arrays</div></div>
+        <div class="point"><div class="point-dot"></div><div class="point-text"><strong>Less memory overhead</strong> — no extra variable name metadata, just pure data storage</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-heading">Input and output pattern</div>
+    <div class="grid2">
+      <div class="card">
+        <div class="card-title">Reading values into array</div>
+        <div class="card-desc">Loop from index 0 to n−1. Use <code>&a[i]</code> — the <code>&</code> gives the address of each cell so <code>scanf</code> can write into it.</div>
+        <div class="code-block"><pre><span class="kw">for</span>(<span class="ty">int</span> i=<span class="nu">0</span>; i&lt;<span class="nu">5</span>; i++) {
+  <span class="fn">scanf</span>(<span class="str">"%d"</span>, &a[i]);
+}</pre></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Printing array values</div>
+        <div class="card-desc">Same loop, <code>printf</code> instead. The space after <code>%d</code> separates numbers in the output.</div>
+        <div class="code-block"><pre><span class="kw">for</span>(<span class="ty">int</span> i=<span class="nu">0</span>; i&lt;<span class="nu">5</span>; i++) {
+  <span class="fn">printf</span>(<span class="str">"%d "</span>, a[i]);
+}</pre></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-heading">Practical Programs</div>
+
+    <div class="prac">
+      <div class="prac-num">Practical 1</div>
+      <div class="prac-title">Sum of All Elements</div>
+      <div class="prac-explain">The <strong>accumulator pattern</strong> — initialize <code>sum = 0</code>, then add each array element to it one by one. This pattern is used everywhere: averages, totals, statistics.</div>
+      <div class="code-block"><pre><span class="kw">#include</span><span class="str">&lt;stdio.h&gt;</span>
+<span class="ty">int</span> <span class="fn">main</span>() {
+  <span class="ty">int</span> a[<span class="nu">5</span>] = {<span class="nu">10</span>, <span class="nu">20</span>, <span class="nu">30</span>, <span class="nu">40</span>, <span class="nu">50</span>};
+  <span class="ty">int</span> sum = <span class="nu">0</span>;            <span class="cm">// accumulator starts at 0</span>
+
+  <span class="kw">for</span>(<span class="ty">int</span> i=<span class="nu">0</span>; i&lt;<span class="nu">5</span>; i++) {
+    sum += a[i];          <span class="cm">// sum = sum + a[i]</span>
+  }
+
+  <span class="fn">printf</span>(<span class="str">"Sum = %d"</span>, sum);
+  <span class="kw">return</span> <span class="nu">0</span>;
+}</pre></div>
+      <div class="output-wrap">
+        <div class="output-label">Output</div>
+        <div class="output">Sum = 150</div>
+      </div>
+    </div>
+
+    <div class="prac">
+      <div class="prac-num">Practical 2</div>
+      <div class="prac-title">Find the Largest Element</div>
+      <div class="prac-explain">Assume <code>max = a[0]</code> (first element). Then compare every remaining element — if you find one bigger, update <code>max</code>. This "tournament champion" approach works for minimum too — just flip <code>&gt;</code> to <code>&lt;</code>.</div>
+      <div class="code-block"><pre><span class="kw">#include</span><span class="str">&lt;stdio.h&gt;</span>
+<span class="ty">int</span> <span class="fn">main</span>() {
+  <span class="ty">int</span> a[<span class="nu">5</span>] = {<span class="nu">10</span>, <span class="nu">50</span>, <span class="nu">30</span>, <span class="nu">20</span>, <span class="nu">40</span>};
+  <span class="ty">int</span> max = a[<span class="nu">0</span>];         <span class="cm">// assume first is largest</span>
+
+  <span class="kw">for</span>(<span class="ty">int</span> i=<span class="nu">1</span>; i&lt;<span class="nu">5</span>; i++) { <span class="cm">// start from index 1!</span>
+    <span class="kw">if</span>(a[i] &gt; max) {
+      max = a[i];         <span class="cm">// new champion found</span>
+    }
+  }
+
+  <span class="fn">printf</span>(<span class="str">"Largest = %d"</span>, max);
+  <span class="kw">return</span> <span class="nu">0</span>;
+}</pre></div>
+      <div class="output-wrap">
+        <div class="output-label">Output</div>
+        <div class="output">Largest = 50</div>
+      </div>
+    </div>
+
+    <div class="prac">
+      <div class="prac-num">Practical 3</div>
+      <div class="prac-title">Print Array in Reverse</div>
+      <div class="prac-explain">Loop from the last index (size−1) down to 0. We don't rearrange the elements in memory — just print them in reverse order. For size 5, last valid index is always 4.</div>
+      <div class="code-block"><pre><span class="kw">#include</span><span class="str">&lt;stdio.h&gt;</span>
+<span class="ty">int</span> <span class="fn">main</span>() {
+  <span class="ty">int</span> a[<span class="nu">5</span>] = {<span class="nu">10</span>, <span class="nu">20</span>, <span class="nu">30</span>, <span class="nu">40</span>, <span class="nu">50</span>};
+
+  <span class="kw">for</span>(<span class="ty">int</span> i=<span class="nu">4</span>; i&gt;=<span class="nu">0</span>; i--) {  <span class="cm">// count down from 4 to 0</span>
+    <span class="fn">printf</span>(<span class="str">"%d "</span>, a[i]);
+  }
+  <span class="kw">return</span> <span class="nu">0</span>;
+}</pre></div>
+      <div class="output-wrap">
+        <div class="output-label">Output</div>
+        <div class="output">50 40 30 20 10</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     CHAPTER 3: STRINGS
+══════════════════════════════════════════ -->
+<div class="chapter" id="ch2">
+  <div class="chapter-header">
+    <div class="chapter-num">Chapter 03</div>
+    <div class="chapter-title">Strings</div>
+    <div class="chapter-desc">A character array ending with a null terminator '\0'. C has no built-in string type — strings are just char arrays with a special ending.</div>
+  </div>
+
+  <div class="section">
+    <div class="section-heading">What is a string?</div>
+    <div class="theory">
+      <p>A <strong>string</strong> is a <code>char</code> array that ends with the special null character <code>'\0'</code>. C doesn't have a dedicated string type — strings are just character arrays where the last element is always <code>'\0'</code>.</p>
+      <p>The <code>'\0'</code> (null terminator, ASCII value 0) is the signal that tells functions like <code>printf</code>, <code>strlen</code>, etc. where the string ends. Without it, they'd keep reading garbage memory forever.</p>
+    </div>
+    <div class="mem-diagram">
+      <div class="mem-diagram-label">char name[] = "Arabinda";&nbsp;&nbsp;— 8 characters + 1 null = 9 bytes total</div>
+      <div class="mem-cells">
+        <div class="mem-cell"><div class="mem-val">A</div><div class="mem-idx">[0]</div></div>
+        <div class="mem-cell"><div class="mem-val">r</div><div class="mem-idx">[1]</div></div>
+        <div class="mem-cell"><div class="mem-val">a</div><div class="mem-idx">[2]</div></div>
+        <div class="mem-cell"><div class="mem-val">b</div><div class="mem-idx">[3]</div></div>
+        <div class="mem-cell"><div class="mem-val">i</div><div class="mem-idx">[4]</div></div>
+        <div class="mem-cell"><div class="mem-val">n</div><div class="mem-idx">[5]</div></div>
+        <div class="mem-cell"><div class="mem-val">d</div><div class="mem-idx">[6]</div></div>
+        <div class="mem-cell"><div class="mem-val">a</div><div class="mem-idx">[7]</div></div>
+        <div class="mem-cell highlight"><div class="mem-val">\0</div><div class="mem-idx">[8]</div></div>
+      </div>
+      <div class="mem-note">The \0 at [8] is added automatically by C — you don't type it manually. strlen("Arabinda") returns 8, not 9.</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-heading">String input / output</div>
+    <div class="grid2">
+      <div class="card">
+        <div class="card-title">Input with <code>scanf</code></div>
+        <div class="card-desc">No <code>&</code> needed! The array name is already an address. But <code>scanf("%s")</code> stops at whitespace — use <code>fgets</code> for full sentences.</div>
+        <div class="code-block"><pre><span class="ty">char</span> name[<span class="nu">20</span>];
+<span class="fn">scanf</span>(<span class="str">"%s"</span>, name);
+<span class="cm">// no & needed</span></pre></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Output with <code>printf</code></div>
+        <div class="card-desc">The <code>%s</code> format specifier prints characters until it hits the <code>'\0'</code> terminator.</div>
+        <div class="code-block"><pre><span class="fn">printf</span>(<span class="str">"%s"</span>, name);
+<span class="cm">// prints until \0</span></pre></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-heading">String functions — &lt;string.h&gt;</div>
+    <div class="grid2">
+      <div class="card">
+        <div class="badge badge-purple">strlen()</div>
+        <div class="card-title">String Length</div>
+        <div class="card-desc">Returns the number of characters, NOT counting the <code>'\0'</code>. So "Hello" → 5, not 6.</div>
+        <div class="code-block"><pre><span class="fn">strlen</span>(<span class="str">"Hello"</span>);   <span class="cm">// → 5</span>
+<span class="fn">strlen</span>(<span class="str">"Arabinda"</span>); <span class="cm">// → 8</span></pre></div>
+      </div>
+      <div class="card">
+        <div class="badge badge-teal">strcpy()</div>
+        <div class="card-title">String Copy</div>
+        <div class="card-desc">Copies string from source to destination. You can't use <code>b = a</code> directly for strings — use <code>strcpy</code> instead.</div>
+        <div class="code-block"><pre><span class="fn">strcpy</span>(dest, src);
+<span class="cm">// dest ← src (like b = a)</span></pre></div>
+      </div>
+      <div class="card">
+        <div class="badge badge-amber">strcat()</div>
+        <div class="card-title">String Concatenate</div>
+        <div class="card-desc">Joins two strings. Appends string <code>b</code> at the end of string <code>a</code>. Make sure <code>a</code> has enough space!</div>
+        <div class="code-block"><pre><span class="fn">strcat</span>(a, b);
+<span class="cm">// a = a + b joined</span></pre></div>
+      </div>
+      <div class="card">
+        <div class="badge badge-green">strcmp()</div>
+        <div class="card-title">String Compare</div>
+        <div class="card-desc">Returns 0 if equal. Negative if a comes before b alphabetically. Positive if a comes after b. Used for login checks, sorting names.</div>
+        <div class="code-block"><pre><span class="fn">strcmp</span>(a, b);
+<span class="cm">// 0  → equal
+// &lt;0 → a before b
+// &gt;0 → a after b</span></pre></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-heading">Practical Program</div>
+    <div class="prac">
+      <div class="prac-num">Practical</div>
+      <div class="prac-title">Palindrome String Check</div>
+      <div class="prac-explain">A palindrome reads the same forwards and backwards — "madam", "racecar", "level". Strategy: copy the string → reverse the copy using <code>strrev()</code> → compare original with reversed using <code>strcmp()</code>. If <code>strcmp</code> returns 0, they are identical → palindrome.</div>
+      <div class="code-block"><pre><span class="kw">#include</span><span class="str">&lt;stdio.h&gt;</span>
+<span class="kw">#include</span><span class="str">&lt;string.h&gt;</span>
+
+<span class="ty">int</span> <span class="fn">main</span>() {
+  <span class="ty">char</span> str[<span class="nu">20</span>], rev[<span class="nu">20</span>];
+
+  <span class="fn">scanf</span>(<span class="str">"%s"</span>, str);        <span class="cm">// read the word</span>
+  <span class="fn">strcpy</span>(rev, str);        <span class="cm">// copy original into rev</span>
+  <span class="fn">strrev</span>(rev);             <span class="cm">// reverse the copy</span>
+
+  <span class="kw">if</span>(<span class="fn">strcmp</span>(str, rev) == <span class="nu">0</span>)
+    <span class="fn">printf</span>(<span class="str">"Palindrome"</span>);   <span class="cm">// strcmp returns 0 → equal</span>
+  <span class="kw">else</span>
+    <span class="fn">printf</span>(<span class="str">"Not Palindrome"</span>);
+
+  <span class="kw">return</span> <span class="nu">0</span>;
+}</pre></div>
+      <div class="output-wrap">
+        <div class="output-label">Input "madam"</div>
+        <div class="output">Palindrome</div>
+      </div>
+      <div class="output-wrap" style="margin-top:10px">
+        <div class="output-label">Input "hello"</div>
+        <div class="output">Not Palindrome</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-heading">Array vs String — key difference</div>
+    <div class="compare">
+      <div class="compare-col">
+        <div class="compare-title">int array</div>
+        <div class="points">
+          <div class="point"><div class="point-dot"></div><div class="point-text">Stores integers (or floats, etc.)</div></div>
+          <div class="point"><div class="point-dot"></div><div class="point-text">No terminator needed</div></div>
+          <div class="point"><div class="point-dot"></div><div class="point-text">Access: <code>a[i]</code></div></div>
+          <div class="point"><div class="point-dot"></div><div class="point-text">No special library needed for basics</div></div>
+        </div>
+      </div>
+      <div class="compare-col">
+        <div class="compare-title">char array (string)</div>
+        <div class="points">
+          <div class="point"><div class="point-dot"></div><div class="point-text">Stores characters only</div></div>
+          <div class="point"><div class="point-dot"></div><div class="point-text">Must end with <code>'\0'</code></div></div>
+          <div class="point"><div class="point-dot"></div><div class="point-text">Access: <code>str[i]</code> or <code>%s</code></div></div>
+          <div class="point"><div class="point-dot"></div><div class="point-text">Use <code>&lt;string.h&gt;</code> for operations</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     CHAPTER 4: STRUCTURES
+══════════════════════════════════════════ -->
+<div class="chapter" id="ch3">
+  <div class="chapter-header">
+    <div class="chapter-num">Chapter 04</div>
+    <div class="chapter-title">Structures</div>
+    <div class="chapter-desc">Group different data types under one name. Model real-world entities like students, employees, or products as a single unit.</div>
+  </div>
+
+  <div class="section">
+    <div class="section-heading">What is a structure?</div>
+    <div class="theory">
+      <p>A <strong>structure</strong> (struct) allows you to group variables of <em>different data types</em> under one name. Arrays store many values of the <em>same</em> type — a structure stores values of <em>different</em> types that describe one thing.</p>
+      <p>A student has a name (string), roll number (int), and marks (float). These are three different types. A struct bundles them into one logical unit: <code>struct Student</code>.</p>
+    </div>
+    <div class="compare">
+      <div class="compare-col">
+        <div class="compare-title">Without structure</div>
+        <div class="card-desc" style="margin-bottom:10px">Data is scattered — no clear connection between variables</div>
+        <div class="code-block"><pre><span class="ty">char</span> name[<span class="nu">30</span>];
+<span class="ty">int</span>  roll;
+<span class="ty">float</span> marks;
+<span class="cm">// are these for the same student?</span></pre></div>
+      </div>
+      <div class="compare-col">
+        <div class="compare-title">With structure</div>
+        <div class="card-desc" style="margin-bottom:10px">All student data bundled together clearly</div>
+        <div class="code-block"><pre><span class="kw">struct</span> Student {
+  <span class="ty">char</span>  name[<span class="nu">30</span>];
+  <span class="ty">int</span>   roll;
+  <span class="ty">float</span> marks;
+};</pre></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-heading">Syntax — 4 steps to use a structure</div>
+    <div class="prac">
+      <div class="prac-title">Step-by-step structure usage</div>
+      <div class="prac-explain">Think of the struct definition as a <strong>blueprint</strong> — it describes what a student looks like but doesn't create any actual student yet. The variable <code>s1</code> is an actual student (an instance of the blueprint). The <strong>dot operator <code>.</code></strong> accesses individual members.</div>
+      <div class="code-block"><pre><span class="cm">// Step 1: Define the blueprint (outside main, or at top)</span>
+<span class="kw">struct</span> Student {
+  <span class="ty">int</span>   roll;
+  <span class="ty">char</span>  name[<span class="nu">30</span>];
+  <span class="ty">float</span> marks;
+};
+
+<span class="cm">// Step 2: Create an instance (like declaring a variable)</span>
+<span class="kw">struct</span> Student s1;
+
+<span class="cm">// Step 3: Assign values using dot operator</span>
+s1.roll  = <span class="nu">101</span>;
+s1.marks = <span class="nu">92.5</span>;
+
+<span class="cm">// Step 4: Read values using dot operator</span>
+<span class="fn">printf</span>(<span class="str">"%d\n"</span>,   s1.roll);
+<span class="fn">printf</span>(<span class="str">"%.2f\n"</span>, s1.marks);</pre></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-heading">Practical Program</div>
+    <div class="prac">
+      <div class="prac-num">Practical</div>
+      <div class="prac-title">Store and Display Student Record</div>
+      <div class="prac-explain">A complete working example. You can create as many students as needed: <code>s1</code>, <code>s2</code>, <code>s3</code>, or even an array of students: <code>struct Student class[50];</code>. The <code>.2f</code> in the format string means "show 2 decimal places".</div>
+      <div class="code-block"><pre><span class="kw">#include</span><span class="str">&lt;stdio.h&gt;</span>
+
+<span class="kw">struct</span> Student {
+  <span class="ty">int</span>   roll;
+  <span class="ty">char</span>  name[<span class="nu">30</span>];
+  <span class="ty">float</span> marks;
+};
+
+<span class="ty">int</span> <span class="fn">main</span>() {
+  <span class="kw">struct</span> Student s1;    <span class="cm">// create student s1</span>
+
+  s1.roll  = <span class="nu">101</span>;
+  s1.marks = <span class="nu">92.5</span>;
+
+  <span class="fn">printf</span>(<span class="str">"Roll  : %d\n"</span>,   s1.roll);
+  <span class="fn">printf</span>(<span class="str">"Marks : %.2f\n"</span>, s1.marks);
+
+  <span class="kw">return</span> <span class="nu">0</span>;
+}</pre></div>
+      <div class="output-wrap">
+        <div class="output-label">Output</div>
+        <div class="output">Roll  : 101<br>Marks : 92.50</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-heading">Structure vs Array — full comparison</div>
+    <div class="compare">
+      <div class="compare-col">
+        <div class="compare-title">Array</div>
+        <div class="points">
+          <div class="point"><div class="point-dot"></div><div class="point-text">Same data type only</div></div>
+          <div class="point"><div class="point-dot"></div><div class="point-text">Access: <code>a[index]</code></div></div>
+          <div class="point"><div class="point-dot"></div><div class="point-text">Best for: list of one thing (30 marks)</div></div>
+          <div class="point"><div class="point-dot"></div><div class="point-text">No keyword needed to define</div></div>
+          <div class="point"><div class="point-dot"></div><div class="point-text">Example: <code>int marks[30]</code></div></div>
+        </div>
+      </div>
+      <div class="compare-col">
+        <div class="compare-title">Structure</div>
+        <div class="points">
+          <div class="point"><div class="point-dot"></div><div class="point-text">Mixed data types allowed</div></div>
+          <div class="point"><div class="point-dot"></div><div class="point-text">Access: <code>s1.member</code> or <code>ptr->member</code></div></div>
+          <div class="point"><div class="point-dot"></div><div class="point-text">Best for: complete record of one entity</div></div>
+          <div class="point"><div class="point-dot"></div><div class="point-text">Uses <code>struct</code> keyword to define</div></div>
+          <div class="point"><div class="point-dot"></div><div class="point-text">Example: <code>struct Student s1</code></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     CHAPTER 5: POINTERS
+══════════════════════════════════════════ -->
+<div class="chapter" id="ch4">
+  <div class="chapter-header">
+    <div class="chapter-num">Chapter 05</div>
+    <div class="chapter-title">Pointers</div>
+    <div class="chapter-desc">Variables that store memory addresses. The most powerful feature of C — and the foundation for dynamic memory, linked lists, and pass-by-reference.</div>
+  </div>
+
+  <div class="section">
+    <div class="section-heading">What is a pointer?</div>
+    <div class="theory">
+      <p>A <strong>pointer</strong> is a variable that stores the <em>memory address</em> of another variable — not the value itself, but <em>where</em> the value lives in RAM.</p>
+      <p>Every variable occupies a location in memory, and that location has a numeric address (like a house number on a street). A pointer holds that address, letting you indirectly access and modify the variable.</p>
+    </div>
+    <div class="ptr-visual">
+      <div class="ptr-box">
+        <div class="ptr-box-label">Variable x</div>
+        <div class="ptr-cell var-cell">10</div>
+        <div class="ptr-note">value = 10<br>address = 2000</div>
+      </div>
+      <div class="ptr-arrow">←</div>
+      <div class="ptr-box">
+        <div class="ptr-box-label">Pointer p</div>
+        <div class="ptr-cell ptr-cell-style">2000</div>
+        <div class="ptr-note">stores address of x<br>*p gives value 10</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-heading">Two key operators</div>
+    <div class="grid2">
+      <div class="card">
+        <div class="badge badge-teal">&amp; — Address operator</div>
+        <div class="card-title">Get the address of a variable</div>
+        <div class="card-desc">Returns the memory address where a variable is stored. Used when assigning to a pointer or with <code>scanf</code>.</div>
+        <div class="code-block"><pre><span class="ty">int</span> x = <span class="nu">10</span>;
+<span class="cm">// &x = address of x</span>
+<span class="fn">printf</span>(<span class="str">"%p"</span>, &x);
+<span class="cm">// prints something like 0x7fff...2000</span></pre></div>
+      </div>
+      <div class="card">
+        <div class="badge badge-pink">* — Dereference operator</div>
+        <div class="card-title">Get the value at an address</div>
+        <div class="card-desc">"Go to the address stored in this pointer and read the value there." Same symbol as declaration, different meaning when used.</div>
+        <div class="code-block"><pre><span class="ty">int</span> *p = &x;
+<span class="cm">// *p means "value at p's address"</span>
+<span class="fn">printf</span>(<span class="str">"%d"</span>, *p);  <span class="cm">// → 10</span></pre></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-heading">Practical — pointer in action</div>
+    <div class="prac">
+      <div class="prac-title">Declaring, assigning, and modifying through a pointer</div>
+      <div class="prac-explain">The <code>*</code> in <code>int *p</code> during declaration means "p is a pointer to int". The <code>*p</code> when using it later means "give me / set the value at p's address". Same symbol, two different roles — this confuses many beginners!</div>
+      <div class="code-block"><pre><span class="kw">#include</span><span class="str">&lt;stdio.h&gt;</span>
+
+<span class="ty">int</span> <span class="fn">main</span>() {
+  <span class="ty">int</span> x = <span class="nu">100</span>;
+  <span class="ty">int</span> *p;              <span class="cm">// declare: p is a pointer to int</span>
+
+  p = &x;              <span class="cm">// p now holds address of x</span>
+
+  <span class="fn">printf</span>(<span class="str">"x = %d\n"</span>,  x);    <span class="cm">// 100 — direct</span>
+  <span class="fn">printf</span>(<span class="str">"*p = %d\n"</span>, *p);   <span class="cm">// 100 — via pointer</span>
+
+  *p = <span class="nu">200</span>;            <span class="cm">// change x THROUGH pointer</span>
+
+  <span class="fn">printf</span>(<span class="str">"x = %d\n"</span>,  x);    <span class="cm">// 200 — x changed!</span>
+
+  <span class="kw">return</span> <span class="nu">0</span>;
+}</pre></div>
+      <div class="output-wrap">
+        <div class="output-label">Output</div>
+        <div class="output">x = 100<br>*p = 100<br>x = 200</div>
+      </div>
+    </div>
+
+    <div class="prac">
+      <div class="prac-title">Pass by reference using pointer</div>
+      <div class="prac-explain">Normally C passes copies of values to functions (pass by value). Using pointers, you can pass the <em>address</em> so the function can modify the original variable directly — this is called <strong>pass by reference</strong>.</div>
+      <div class="code-block"><pre><span class="kw">#include</span><span class="str">&lt;stdio.h&gt;</span>
+
+<span class="kw">void</span> <span class="fn">doubleIt</span>(<span class="ty">int</span> *p) {
+  *p = *p * <span class="nu">2</span>;        <span class="cm">// modify original variable</span>
+}
+
+<span class="ty">int</span> <span class="fn">main</span>() {
+  <span class="ty">int</span> x = <span class="nu">5</span>;
+  <span class="fn">doubleIt</span>(&x);       <span class="cm">// pass address of x</span>
+  <span class="fn">printf</span>(<span class="str">"%d"</span>, x);    <span class="cm">// x is now 10!</span>
+  <span class="kw">return</span> <span class="nu">0</span>;
+}</pre></div>
+      <div class="output-wrap">
+        <div class="output-label">Output</div>
+        <div class="output">10</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-heading">Why pointers are important</div>
+    <div class="theory">
+      <div class="points">
+        <div class="point"><div class="point-dot"></div><div class="point-text"><strong>Dynamic memory</strong> — allocate memory at runtime with <code>malloc()</code> — only use what you need</div></div>
+        <div class="point"><div class="point-dot"></div><div class="point-text"><strong>Pass by reference</strong> — functions can modify the caller's original variables</div></div>
+        <div class="point"><div class="point-dot"></div><div class="point-text"><strong>Arrays are pointers</strong> — the array name is a pointer to its first element; <code>a == &a[0]</code></div></div>
+        <div class="point"><div class="point-dot"></div><div class="point-text"><strong>Building data structures</strong> — linked lists, trees, graphs are all built by connecting nodes with pointers</div></div>
+        <div class="point"><div class="point-dot"></div><div class="point-text"><strong>Efficient function calls</strong> — pass a pointer to a large struct instead of copying the entire struct</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     CHAPTER 6: LINKED LISTS
+══════════════════════════════════════════ -->
+<div class="chapter" id="ch5">
+  <div class="chapter-header">
+    <div class="chapter-num">Chapter 06</div>
+    <div class="chapter-title">Linked Lists</div>
+    <div class="chapter-desc">A dynamic chain of nodes, each storing data and a pointer to the next node. Grows and shrinks at runtime — no fixed size like arrays.</div>
+  </div>
+
+  <div class="section">
+    <div class="section-heading">What is a linked list?</div>
+    <div class="theory">
+      <p>A <strong>linked list</strong> is a dynamic data structure made of individual <em>nodes</em> scattered anywhere in memory. Each node holds a value and a pointer to the next node — forming a chain.</p>
+      <p>Unlike arrays, nodes are NOT stored side-by-side in memory. They're connected like a treasure hunt: each node tells you where to find the next one. The last node points to <code>NULL</code>, meaning "chain ends here".</p>
+    </div>
+    <div class="ll-diagram">
+      <div class="ll-node">
+        <div class="ll-data">10</div>
+        <div class="ll-next">next →</div>
+      </div>
+      <div class="ll-arrow">→</div>
+      <div class="ll-node">
+        <div class="ll-data">20</div>
+        <div class="ll-next">next →</div>
+      </div>
+      <div class="ll-arrow">→</div>
+      <div class="ll-node">
+        <div class="ll-data">30</div>
+        <div class="ll-next">next →</div>
+      </div>
+      <div class="ll-arrow">→</div>
+      <div class="ll-null">NULL</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-heading">Node structure in C</div>
+    <div class="prac">
+      <div class="prac-title">Self-referential structure</div>
+      <div class="prac-explain">A node contains its data and a <strong>pointer to the same struct type</strong> — this is called a self-referential structure. The <code>*next</code> is a pointer (just 4–8 bytes), not a full embedded struct (which would be infinite size). This is why pointers enable linked lists.</div>
+      <div class="code-block"><pre><span class="kw">struct</span> Node {
+  <span class="ty">int</span> data;                  <span class="cm">// the value stored</span>
+  <span class="kw">struct</span> Node *next;         <span class="cm">// pointer to next node</span>
+};                           <span class="cm">// (same type as itself)</span></pre></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-heading">Linked list vs Array — full comparison</div>
+    <div class="compare">
+      <div class="compare-col">
+        <div class="compare-title">Array</div>
+        <div class="points">
+          <div class="point"><div class="point-dot"></div><div class="point-text">Fixed size (decided at declaration)</div></div>
+          <div class="point"><div class="point-dot"></div><div class="point-text">Contiguous memory (side-by-side)</div></div>
+          <div class="point"><div class="point-dot"></div><div class="point-text">Direct access: <code>a[3]</code> instantly</div></div>
+          <div class="point"><div class="point-dot"></div><div class="point-text">Insertion/deletion: must shift elements</div></div>
+          <div class="point"><div class="point-dot"></div><div class="point-text">No extra memory per element</div></div>
+        </div>
+      </div>
+      <div class="compare-col">
+        <div class="compare-title">Linked list</div>
+        <div class="points">
+          <div class="point"><div class="point-dot"></div><div class="point-text">Dynamic size (grows/shrinks at runtime)</div></div>
+          <div class="point"><div class="point-dot"></div><div class="point-text">Nodes anywhere in memory, linked by pointers</div></div>
+          <div class="point"><div class="point-dot"></div><div class="point-text">Must traverse from head to reach any node</div></div>
+          <div class="point"><div class="point-dot"></div><div class="point-text">Insertion/deletion: just redirect pointers</div></div>
+          <div class="point"><div class="point-dot"></div><div class="point-text">Extra memory for <code>*next</code> pointer per node</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-heading">Building a linked list — step by step</div>
+
+    <div class="prac">
+      <div class="prac-num">Step 1</div>
+      <div class="prac-title">Create a node using malloc()</div>
+      <div class="prac-explain"><code>malloc</code> (memory allocate) requests a block of heap memory at runtime. It returns a <code>void*</code>, so we cast it to our node pointer type. <code>sizeof(struct Node)</code> calculates exactly how many bytes one node needs.</div>
+      <div class="code-block"><pre><span class="kw">struct</span> Node *newNode;
+newNode = (<span class="kw">struct</span> Node*) <span class="fn">malloc</span>(<span class="kw">sizeof</span>(<span class="kw">struct</span> Node));
+<span class="cm">// now newNode points to a freshly allocated node in heap</span></pre></div>
+    </div>
+
+    <div class="prac">
+      <div class="prac-num">Step 2</div>
+      <div class="prac-title">Set data and next using arrow operator</div>
+      <div class="prac-explain">Use <code>-&gt;</code> (arrow operator) to access members through a pointer. <code>newNode-&gt;data</code> is shorthand for <code>(*newNode).data</code>. Set <code>next = NULL</code> until you link it to another node.</div>
+      <div class="code-block"><pre>newNode-&gt;data = <span class="nu">10</span>;
+newNode-&gt;next = <span class="kw">NULL</span>;  <span class="cm">// no next node yet</span></pre></div>
+    </div>
+
+    <div class="prac">
+      <div class="prac-num">Step 3</div>
+      <div class="prac-title">Traverse (display) the list</div>
+      <div class="prac-explain">Use a <strong>temporary pointer</strong> to walk the chain — never move <code>head</code> itself! If you lose <code>head</code>, you lose the entire list forever (memory leak). Walk until <code>temp == NULL</code>, which marks the end.</div>
+      <div class="code-block"><pre><span class="kw">struct</span> Node *temp = head;  <span class="cm">// temp starts at head</span>
+
+<span class="kw">while</span>(temp != <span class="kw">NULL</span>) {
+  <span class="fn">printf</span>(<span class="str">"%d "</span>, temp-&gt;data);
+  temp = temp-&gt;next;       <span class="cm">// move to next node</span>
+}</pre></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-heading">Complete program — 3-node linked list</div>
+    <div class="prac">
+      <div class="prac-num">Practical</div>
+      <div class="prac-title">Create, link, and display a linked list</div>
+      <div class="prac-explain">Three nodes created manually with <code>malloc</code>, linked together by setting the <code>next</code> pointers, then traversed and printed. In real programs you'd use a loop or helper function like <code>insertNode()</code> to add nodes dynamically.</div>
+      <div class="code-block"><pre><span class="kw">#include</span><span class="str">&lt;stdio.h&gt;</span>
+<span class="kw">#include</span><span class="str">&lt;stdlib.h&gt;</span>   <span class="cm">// for malloc()</span>
+
+<span class="kw">struct</span> Node {
+  <span class="ty">int</span> data;
+  <span class="kw">struct</span> Node *next;
+};
+
+<span class="ty">int</span> <span class="fn">main</span>() {
+  <span class="cm">// Allocate 3 nodes in heap memory</span>
+  <span class="kw">struct</span> Node *n1, *n2, *n3;
+  n1 = (<span class="kw">struct</span> Node*)<span class="fn">malloc</span>(<span class="kw">sizeof</span>(<span class="kw">struct</span> Node));
+  n2 = (<span class="kw">struct</span> Node*)<span class="fn">malloc</span>(<span class="kw">sizeof</span>(<span class="kw">struct</span> Node));
+  n3 = (<span class="kw">struct</span> Node*)<span class="fn">malloc</span>(<span class="kw">sizeof</span>(<span class="kw">struct</span> Node));
+
+  <span class="cm">// Assign data and link the chain</span>
+  n1-&gt;data = <span class="nu">10</span>;  n1-&gt;next = n2;    <span class="cm">// n1 → n2</span>
+  n2-&gt;data = <span class="nu">20</span>;  n2-&gt;next = n3;    <span class="cm">// n2 → n3</span>
+  n3-&gt;data = <span class="nu">30</span>;  n3-&gt;next = <span class="kw">NULL</span>;  <span class="cm">// n3 → end</span>
+
+  <span class="cm">// Traverse from head (n1)</span>
+  <span class="kw">struct</span> Node *temp = n1;
+  <span class="kw">while</span>(temp != <span class="kw">NULL</span>) {
+    <span class="fn">printf</span>(<span class="str">"%d "</span>, temp-&gt;data);
+    temp = temp-&gt;next;
+  }
+
+  <span class="kw">return</span> <span class="nu">0</span>;
+}</pre></div>
+      <div class="output-wrap">
+        <div class="output-label">Output</div>
+        <div class="output">10 20 30</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-heading">Advantages of linked lists</div>
+    <div class="theory">
+      <div class="points">
+        <div class="point"><div class="point-dot"></div><div class="point-text"><strong>Dynamic size</strong> — no need to declare size upfront; add/remove nodes anytime at runtime</div></div>
+        <div class="point"><div class="point-dot"></div><div class="point-text"><strong>Easy insertion at beginning</strong> — just create a new node and point it to the old head (O(1) time)</div></div>
+        <div class="point"><div class="point-dot"></div><div class="point-text"><strong>Easy deletion</strong> — change two pointers, no element shifting needed</div></div>
+        <div class="point"><div class="point-dot"></div><div class="point-text"><strong>Better memory use</strong> — allocate only when needed; no wasted slots like in a fixed array</div></div>
+        <div class="point"><div class="point-dot"></div><div class="point-text"><strong>Foundation of advanced structures</strong> — stacks, queues, graphs, and hash tables all use linked lists internally</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</main>
+</div>
+
+<script>
+function show(idx) {
+  document.querySelectorAll('.chapter').forEach((c,i) => c.classList.toggle('active', i===idx));
+  document.querySelectorAll('.nav-item').forEach((n,i) => n.classList.toggle('active', i===idx));
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+</script>
+</body>
+</html>
